@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info: { title: MarketSphere API, version: '1.0' }
+paths:
+  /api/health:
+    get:
+      summary: Health
+      responses: { '200': { description: OK } }
+  /api/products:
+    get:
+      summary: List products
+      parameters:
+        - { in: query, name: q, schema: { type: string } }
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: page, schema: { type: integer } }
+        - { in: query, name: limit, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { type: object } } }
+  /api/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: { email: { type: string }, password: { type: string } }
+      responses: { '200': { description: OK }, '401': { description: Unauthorized } }
+  /api/checkout:
+    post:
+      summary: Place an order
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idempotencyKey]
+              properties:
+                idempotencyKey: { type: string }
+                discountCode: { type: string }
+      responses: { '201': { description: Created } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
